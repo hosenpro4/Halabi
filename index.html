@@ -11,7 +11,7 @@
     .actions { display: flex; gap: 6px; align-items: center; }
     button { cursor: pointer; font-family: inherit; }
     .rate-btn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 7px 9px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; }
-    .nav-btn { background: #e0f2fe; border: 1px solid #38bdf8; color: #0369a1; padding: 7px 10px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; position: relative; }
+    .nav-btn { background: #e0f2fe; border: 1px solid #38bdf8; color: #0369a1; padding: 7px 10px; border-radius: 8px; font-weight: 700; font-size: 0.88rem; }
     .nav-btn.active { background: #0369a1; color: #fff; border-color: #0369a1; }
     .badge { background: #dc2626; color: #fff; border-radius: 999px; padding: 1px 6px; font-size: 0.72rem; margin-right: 4px; }
     .add-btn { background: #0f766e; color: #fff; border: none; width: 36px; height: 36px; border-radius: 8px; font-size: 1.2rem; font-weight: 700; }
@@ -45,7 +45,6 @@
     .debt-item.pay { background: #f0fdf4; padding: 7px 6px; border-radius: 6px; }
     .pick-list { max-height: 140px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
     .pick-row { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; cursor: pointer; font-size: 0.88rem; }
-    .pick-row:hover { background: #e0f2fe; }
     #errBox { display: none; background: #fef2f2; color: #991b1b; border: 1px solid #ef4444; padding: 8px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; }
     .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; font-size: 0.85rem; }
     .pill { padding: 4px 10px; border-radius: 999px; font-weight: 700; background: #fef3c7; color: #92400e; }
@@ -65,42 +64,32 @@
 
   <div class="wrap">
     <div id="errBox"></div>
-
-    <!-- تنبيه المتأخرين أكثر من 3 أيام -->
     <div class="alert-banner" id="overdueBanner">
-      <span id="overdueBannerText">تنبيه: يوجد زبائن مرّ على دينهم أكثر من 3 أيام</span>
+      <span id="overdueBannerText"></span>
       <button type="button" id="showOverdueBtn">عرض القائمة</button>
     </div>
 
-    <!-- قسم المنتجات والأسعار -->
     <div id="productsView">
       <input type="text" class="search" id="searchInput" placeholder="ابحث عن منتج... مثال: شهية" />
-
       <h3>آخر 5 أصناف تم تعديلها</h3>
       <div class="recent" id="recentBox"></div>
-
       <h3>القوائم</h3>
       <div class="cats" id="catsBox"></div>
       <div class="grid" id="gridBox"></div>
     </div>
 
-    <!-- قسم دفتر الديون -->
     <div id="debtsView" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
         <h3 style="margin:0; font-size:1.05rem; color:#0f172a;">دفتر الديون</h3>
         <button type="button" id="addDebtorBtn" style="background:#0f766e; color:#fff; border:none; padding:9px 14px; border-radius:8px; font-weight:700;">+ زبون جديد</button>
       </div>
-
       <input type="text" class="search" id="debtSearchInput" placeholder="ابحث باسم الزبون أو رقم الهاتف..." />
-
       <div class="cats">
         <button type="button" class="cat active" id="debtFilterAll">الكل</button>
         <button type="button" class="cat" id="debtFilterOverdue">متأخرين (+3 أيام)</button>
         <button type="button" class="cat" id="debtFilterActive">عليهم رصيد</button>
       </div>
-
       <div id="debtSummaryBar" style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:10px; margin-bottom:10px; font-size:0.88rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;"></div>
-
       <div class="grid" id="debtorsGrid"></div>
     </div>
 
@@ -110,7 +99,6 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة/تعديل منتج -->
   <div class="modal" id="prodModal">
     <div class="box">
       <strong id="prodModalTitle">إضافة منتج</strong>
@@ -132,7 +120,6 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل سعر الصرف -->
   <div class="modal" id="rateModal">
     <div class="box">
       <strong>تعديل سعر الصرف</strong>
@@ -144,7 +131,6 @@
     </div>
   </div>
 
-  <!-- نافذة إضافة زبون جديد للديون -->
   <div class="modal" id="newDebtorModal">
     <div class="box">
       <strong>إضافة زبون جديد للديون</strong>
@@ -157,7 +143,6 @@
     </div>
   </div>
 
-  <!-- نافذة تفاصيل حساب الزبون وإضافة دين / تسديد -->
   <div class="modal" id="debtorDetailModal">
     <div class="box">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -165,18 +150,12 @@
         <button type="button" id="closeDetBtn" style="padding:4px 10px; border-radius:8px;">✕</button>
       </div>
       <div id="detPhone" style="font-size:0.8rem; color:#64748b;"></div>
-
-      <!-- ملخص رصيد الزبون -->
       <div id="detBalances" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:10px;"></div>
-
-      <!-- أزرار نوع العملية -->
       <div class="price-mode">
         <button type="button" class="mode-btn active" id="tabAddProdDebt">+ منتج</button>
         <button type="button" class="mode-btn" id="tabAddManualDebt">+ مبلغ يدوي</button>
         <button type="button" class="mode-btn" id="tabPayDebt" style="border-color:#16a34a; color:#15803d;">تسديد دفعة</button>
       </div>
-
-      <!-- 1. إضافة منتج من الماركت -->
       <div id="panelAddProdDebt" style="display:flex; flex-direction:column; gap:6px;">
         <input type="text" id="debtProdSearch" placeholder="ابحث عن منتج لإضافته..." />
         <div class="pick-list" id="debtProdPickList"></div>
@@ -187,8 +166,6 @@
         </div>
         <button type="button" id="confirmProdDebtBtn" style="background:#0f766e; color:#fff; border:none; padding:9px; border-radius:8px; font-weight:700;">إضافة المنتج للدين</button>
       </div>
-
-      <!-- 2. إدخال مبلغ يدوي حر -->
       <div id="panelAddManualDebt" style="display:none; flex-direction:column; gap:6px;">
         <div class="price-mode">
           <button type="button" class="mode-btn active" id="manCurSyp">سوري ثابت (ل.س)</button>
@@ -198,8 +175,6 @@
         <input type="text" id="manDebtNote" placeholder="ملاحظة (مثال: أغراض متفرقة)" />
         <button type="button" id="confirmManualDebtBtn" style="background:#0f766e; color:#fff; border:none; padding:9px; border-radius:8px; font-weight:700;">إضافة المبلغ للدين</button>
       </div>
-
-      <!-- 3. تسديد دفعة -->
       <div id="panelPayDebt" style="display:none; flex-direction:column; gap:6px;">
         <div class="price-mode">
           <button type="button" class="mode-btn active" id="payCurSyp">دفعة بالسوري (ل.س)</button>
@@ -212,8 +187,6 @@
           <button type="button" id="settleAllBtn" style="background:#e2e8f0; color:#0f172a; border:none; padding:9px; border-radius:8px; font-weight:700;">تصفير الكل</button>
         </div>
       </div>
-
-      <!-- سجل حركات الزبون -->
       <strong style="font-size:0.9rem; margin-top:4px;">سجل الحركات والديون</strong>
       <div id="detHistoryList" style="max-height:200px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:8px; padding:6px 8px;"></div>
     </div>
@@ -232,16 +205,12 @@
 
     window.onerror = function(msg, url, line) {
       var b = document.getElementById("errBox");
-      b.style.display = "block";
-      b.textContent = "خطأ: " + msg + " (السطر " + line + ")";
+      if (b) { b.style.display = "block"; b.textContent = "خطأ: " + msg + " (السطر " + line + ")"; }
     };
 
     var memStore = null;
     function readStore() {
-      try {
-        var raw = localStorage.getItem("halabi_v3");
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
+      try { var raw = localStorage.getItem("halabi_v3"); if (raw) return JSON.parse(raw); } catch (e) {}
       return memStore;
     }
     function writeStore(data) {
@@ -261,103 +230,35 @@
     };
     if (!Array.isArray(state.debtors)) state.debtors = [];
 
-    var activeView = "products"; // "products" | "debts"
-    var activeCat = "الكل";
-    var debtFilter = "all"; // "all" | "overdue" | "active"
-    var delMode = false;
-    var editId = null;
-    var formPriceType = "usd";
+    var activeView = "products", activeCat = "الكل", debtFilter = "all", delMode = false, editId = null, formPriceType = "usd";
+    var activeDebtorId = null, selectedDebtProd = null, manualCurrency = "syp", payCurrency = "syp";
+    var db = null, cloudReady = false, THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
-    var activeDebtorId = null;
-    var selectedDebtProd = null;
-    var manualCurrency = "syp";
-    var payCurrency = "syp";
+    function norm(s) { return String(s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim(); }
+    function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function fmtDate(ts) { var d = new Date(ts || Date.now()); return d.getFullYear() + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + String(d.getDate()).padStart(2,"0"); }
+    function daysAgoText(ts) { var days = Math.floor((Date.now() - (ts || Date.now())) / 86400000); return days <= 0 ? "اليوم" : days === 1 ? "منذ يوم" : days === 2 ? "منذ يومين" : "منذ " + days + " أيام"; }
+    function isFixedSyp(p) { return p && p.priceType === "syp" && Number(p.fixedSyp || 0) > 0; }
+    function toSypNum(usd) { return Math.round((Number(usd || 0) * Number(state.rate || 0)) / 500) * 500; }
+    function toSyp(usd) { return toSypNum(usd).toLocaleString("en-US"); }
+    function getProductSypText(p) { return isFixedSyp(p) ? Number(p.fixedSyp).toLocaleString("en-US") : toSyp(p.usd); }
+    function getProductSubText(p) { return isFixedSyp(p) ? '<span class="fixed-tag">سوري ثابت</span>' : '<span class="usd">$' + Number(p.usd || 0).toFixed(2) + '</span>'; }
 
-    var db = null;
-    var cloudReady = false;
-    var THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
-
-    function norm(s) {
-      return String(s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
-    }
-    function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function fmtDate(ts) {
-      var d = new Date(ts || Date.now());
-      var y = d.getFullYear();
-      var m = String(d.getMonth() + 1).padStart(2, "0");
-      var day = String(d.getDate()).padStart(2, "0");
-      return y + "/" + m + "/" + day;
-    }
-    function daysAgoText(ts) {
-      var diff = Date.now() - (ts || Date.now());
-      var days = Math.floor(diff / (24 * 60 * 60 * 1000));
-      if (days <= 0) return "اليوم";
-      if (days === 1) return "منذ يوم";
-      if (days === 2) return "منذ يومين";
-      return "منذ " + days + " أيام";
-    }
-    function isFixedSyp(p) {
-      return p && p.priceType === "syp" && Number(p.fixedSyp || 0) > 0;
-    }
-    function toSypNum(usd) {
-      return Math.round((Number(usd || 0) * Number(state.rate || 0)) / 500) * 500;
-    }
-    function toSyp(usd) {
-      return toSypNum(usd).toLocaleString("en-US");
-    }
-    function getProductSypText(p) {
-      if (isFixedSyp(p)) return Number(p.fixedSyp).toLocaleString("en-US");
-      return toSyp(p.usd);
-    }
-    function getProductSubText(p) {
-      if (isFixedSyp(p)) return '<span class="fixed-tag">سوري ثابت</span>';
-      return '<span class="usd">$' + Number(p.usd || 0).toFixed(2) + '</span>';
-    }
-
-    // حساب أرصدة وحالة التأخير لكل زبون
     function calcDebtorStats(d) {
-      var usdBal = 0;
-      var sypBal = 0;
-      var oldestUnpaidTs = null;
-      var entries = Array.isArray(d.entries) ? d.entries : [];
-
+      var usdBal = 0, sypBal = 0, oldestUnpaidTs = null, entries = Array.isArray(d.entries) ? d.entries : [];
       for (var i = 0; i < entries.length; i++) {
         var e = entries[i];
-        if (e.kind === "debt") {
-          if (e.currency === "usd") usdBal += Number(e.amount || 0);
-          else sypBal += Number(e.amount || 0);
-        } else if (e.kind === "pay") {
-          if (e.currency === "usd") usdBal -= Number(e.amount || 0);
-          else sypBal -= Number(e.amount || 0);
-        }
+        if (e.kind === "debt") { if (e.currency === "usd") usdBal += Number(e.amount || 0); else sypBal += Number(e.amount || 0); }
+        else if (e.kind === "pay") { if (e.currency === "usd") usdBal -= Number(e.amount || 0); else sypBal -= Number(e.amount || 0); }
       }
-      usdBal = Math.round(usdBal * 100) / 100;
-      sypBal = Math.round(sypBal);
-
+      usdBal = Math.round(usdBal * 100) / 100; sypBal = Math.round(sypBal);
       var hasDebt = usdBal > 0.009 || sypBal > 0;
       if (hasDebt) {
         for (var j = 0; j < entries.length; j++) {
-          if (entries[j].kind === "debt") {
-            var t = Number(entries[j].ts || 0);
-            if (t > 0 && (oldestUnpaidTs === null || t < oldestUnpaidTs)) {
-              oldestUnpaidTs = t;
-            }
-          }
+          if (entries[j].kind === "debt") { var t = Number(entries[j].ts || 0); if (t > 0 && (oldestUnpaidTs === null || t < oldestUnpaidTs)) oldestUnpaidTs = t; }
         }
       }
-      var isOverdue = hasDebt && oldestUnpaidTs !== null && (Date.now() - oldestUnpaidTs >= THREE_DAYS_MS);
-      var totalSypNow = Math.max(0, toSypNum(Math.max(0, usdBal)) + Math.max(0, sypBal));
-
-      return {
-        usdBal: usdBal,
-        sypBal: sypBal,
-        hasDebt: hasDebt,
-        oldestTs: oldestUnpaidTs,
-        isOverdue: isOverdue,
-        totalSypNow: totalSypNow
-      };
+      return { usdBal: usdBal, sypBal: sypBal, hasDebt: hasDebt, oldestTs: oldestUnpaidTs, isOverdue: hasDebt && oldestUnpaidTs !== null && (Date.now() - oldestUnpaidTs >= THREE_DAYS_MS), totalSypNow: Math.max(0, toSypNum(Math.max(0, usdBal)) + Math.max(0, sypBal)) };
     }
 
     function setPriceModeUI(mode) {
@@ -371,12 +272,295 @@
 
     function setSyncPill() {
       var p = document.getElementById("syncPill");
-      if (!cloudReady) {
-        p.textContent = "وضع محلي (بدون مزامنة)";
-        p.className = "pill";
-      } else if (navigator.onLine) {
-        p.textContent = "متصل ومزامن (العمال الـ 3)";
-        p.className = "pill ok";
-      } else {
-        p.textContent = "أوفلاين (بانتظار المزامنة)";
-        p.className =
+      if (!cloudReady) { p.textContent = "وضع محلي (بدون مزامنة)"; p.className = "pill"; }
+      else if (navigator.onLine) { p.textContent = "متصل ومزامن (العمال الـ 3)"; p.className = "pill ok"; }
+      else { p.textContent = "أوفلاين (بانتظار المزامنة)"; p.className = "pill"; }
+    }
+
+    function switchView(v) {
+      activeView = v;
+      var isDebts = v === "debts";
+      document.getElementById("productsView").style.display = isDebts ? "none" : "block";
+      document.getElementById("debtsView").style.display = isDebts ? "block" : "none";
+      document.getElementById("debtsNavBtn").classList.toggle("active", isDebts);
+      document.getElementById("addBtn").style.display = isDebts ? "none" : "inline-block";
+      render();
+    }
+
+    function renderOverdueAlert() {
+      var overdueCount = 0;
+      for (var i = 0; i < state.debtors.length; i++) if (calcDebtorStats(state.debtors[i]).isOverdue) overdueCount++;
+      var badge = document.getElementById("overdueBadge"), banner = document.getElementById("overdueBanner");
+      if (overdueCount > 0) {
+        badge.style.display = "inline-block"; badge.textContent = overdueCount;
+        document.getElementById("overdueBannerText").textContent = "تنبيه: " + overdueCount + (overdueCount === 1 ? " زبون مرّ على دينه" : " زبائن مرّ على دينهم") + " أكثر من 3 أيام";
+        banner.classList.add("show");
+      } else { badge.style.display = "none"; banner.classList.remove("show"); }
+    }
+
+    function renderProducts() {
+      var recent = state.products.slice().sort(function(a,b){ return b.ts - a.ts; }).slice(0, 5);
+      document.getElementById("recentBox").innerHTML = recent.map(function(p){
+        return '<div class="chip" onclick="openEdit(\'' + p.id + '\')"><div style="font-weight:700;">' + esc(p.name) + '</div><div class="syp">' + getProductSypText(p) + ' ل.س</div><div>' + getProductSubText(p) + '</div></div>';
+      }).join("");
+      document.getElementById("catsBox").innerHTML = state.cats.map(function(c){
+        return '<button type="button" class="cat ' + (activeCat === c ? "active" : "") + '" onclick="setCat(\'' + c.replace(/'/g,"") + '\')">' + esc(c) + '</button>';
+      }).join("");
+      var q = norm(document.getElementById("searchInput").value);
+      var list = state.products.filter(function(p){ return (activeCat === "الكل" || p.cat === activeCat) && (!q || norm(p.name).indexOf(q) !== -1); });
+      document.getElementById("gridBox").innerHTML = list.map(function(p){
+        return '<div class="card"><div style="font-weight:800;">' + esc(p.name) + '</div><div style="font-size:0.75rem;color:#64748b;">' + esc(p.cat) + '</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;"><span class="syp">' + getProductSypText(p) + ' ل.س</span>' + getProductSubText(p) + '</div><div style="display:flex;gap:6px;margin-top:8px;"><button type="button" style="flex:1;" onclick="openEdit(\'' + p.id + '\')">تعديل</button>' + (delMode ? '<button type="button" style="color:#dc2626;" onclick="delProd(\'' + p.id + '\')">🗑️</button>' : '') + '</div></div>';
+      }).join("") || "<div>لا توجد منتجات</div>";
+    }
+
+    function renderDebts() {
+      document.getElementById("debtFilterAll").classList.toggle("active", debtFilter === "all");
+      document.getElementById("debtFilterOverdue").classList.toggle("active", debtFilter === "overdue");
+      document.getElementById("debtFilterActive").classList.toggle("active", debtFilter === "active");
+      var q = norm(document.getElementById("debtSearchInput").value), totalAllUsd = 0, totalAllSyp = 0;
+      var items = state.debtors.map(function(d) {
+        var st = calcDebtorStats(d);
+        if (st.usdBal > 0) totalAllUsd += st.usdBal;
+        if (st.sypBal > 0) totalAllSyp += st.sypBal;
+        return { d: d, st: st };
+      });
+      document.getElementById("debtSummaryBar").innerHTML = '<span>إجمالي الديون: <strong>$' + totalAllUsd.toFixed(2) + '</strong> + <strong>' + totalAllSyp.toLocaleString("en-US") + ' ل.س</strong></span><span class="syp">المعادل: ' + (toSypNum(totalAllUsd) + totalAllSyp).toLocaleString("en-US") + ' ل.س</span>';
+      var filtered = items.filter(function(item) {
+        if (q && norm(item.d.name + " " + (item.d.phone || "")).indexOf(q) === -1) return false;
+        if (debtFilter === "overdue") return item.st.isOverdue;
+        if (debtFilter === "active") return item.st.hasDebt;
+        return true;
+      }).sort(function(a, b) { return a.st.isOverdue !== b.st.isOverdue ? (a.st.isOverdue ? -1 : 1) : ((b.d.ts || 0) - (a.d.ts || 0)); });
+      document.getElementById("debtorsGrid").innerHTML = filtered.map(function(item) {
+        var d = item.d, st = item.st;
+        var dateLine = st.oldestTs ? ('أقدم دين: ' + fmtDate(st.oldestTs) + ' (' + daysAgoText(st.oldestTs) + ')') : 'الحساب مسدد بالكامل';
+        return '<div class="card ' + (st.isOverdue ? 'overdue' : '') + '"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:1rem;">' + esc(d.name) + '</strong>' + (st.isOverdue ? '<span style="background:#dc2626;color:#fff;font-size:0.72rem;padding:2px 7px;border-radius:999px;font-weight:700;">+3 أيام</span>' : '') + '</div>' + (d.phone ? '<div style="font-size:0.78rem;color:#64748b;">' + esc(d.phone) + '</div>' : '') + '<div style="font-size:0.76rem;color:' + (st.isOverdue ? '#b91c1c' : '#64748b') + ';margin-top:3px;">' + dateLine + '</div><div style="margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;display:flex;justify-content:space-between;align-items:center;"><div><div class="usd">دولار: $' + st.usdBal.toFixed(2) + '</div><div class="fixed-tag">سوري ثابت: ' + st.sypBal.toLocaleString("en-US") + ' ل.س</div></div><div class="syp">' + st.totalSypNow.toLocaleString("en-US") + ' ل.س</div></div><div style="display:flex;gap:6px;margin-top:8px;"><button type="button" style="flex:1;background:#0f766e;color:#fff;border:none;padding:7px;border-radius:8px;font-weight:700;" onclick="openDebtor(\'' + d.id + '\')">فتح الحساب / إضافة</button>' + (delMode ? '<button type="button" style="color:#dc2626;" onclick="delDebtor(\'' + d.id + '\')">🗑️</button>' : '') + '</div></div>';
+      }).join("") || "<div>لا يوجد زبائن في هذه القائمة</div>";
+    }
+
+    function render() {
+      try {
+        writeStore(state);
+        document.getElementById("rateVal").textContent = Number(state.rate || 0).toLocaleString("en-US");
+        renderOverdueAlert();
+        if (activeView === "debts") renderDebts(); else renderProducts();
+      } catch (e) { window.onerror(e.message || e, "", 0); }
+      setSyncPill();
+    }
+
+    function fillCats(selected) {
+      var sel = document.getElementById("pCat"), list = state.cats.filter(function(c){ return c !== "الكل"; });
+      if (!list.length) list = ["عام"];
+      sel.innerHTML = list.map(function(c){ return '<option value="' + c + '">' + c + '</option>'; }).join("");
+      sel.value = list.indexOf(selected) !== -1 ? selected : list[0];
+    }
+
+    function syncProductCloud(p) { if (cloudReady && db) db.collection("markets/alhalabi/products").doc(p.id).set(p).catch(function(){}); }
+    function syncMetaCloud() { if (cloudReady && db) db.doc("markets/alhalabi/meta/settings").set({ rate: state.rate, cats: state.cats }, { merge: true }).catch(function(){}); }
+    function syncDebtorCloud(d) { if (cloudReady && db) db.collection("markets/alhalabi/debts").doc(d.id).set(d).catch(function(){}); }
+
+    window.setCat = function(c) { activeCat = c; render(); };
+    window.openEdit = function(id) {
+      var p = state.products.find(function(x){ return x.id === id; }); if (!p) return;
+      editId = id; document.getElementById("prodModalTitle").textContent = "تعديل منتج"; document.getElementById("pName").value = p.name;
+      if (isFixedSyp(p)) { setPriceModeUI("syp"); document.getElementById("pSyp").value = p.fixedSyp; document.getElementById("pUsd").value = ""; }
+      else { setPriceModeUI("usd"); document.getElementById("pUsd").value = p.usd || ""; document.getElementById("pSyp").value = ""; }
+      fillCats(p.cat); document.getElementById("prodModal").classList.add("open");
+    };
+    window.delProd = function(id) {
+      if (!confirm("حذف المنتج؟")) return;
+      state.products = state.products.filter(function(x){ return x.id !== id; }); render();
+      if (cloudReady && db) db.collection("markets/alhalabi/products").doc(id).delete().catch(function(){});
+    };
+
+    document.getElementById("modeUsdBtn").onclick = function() { setPriceModeUI("usd"); };
+    document.getElementById("modeSypBtn").onclick = function() { setPriceModeUI("syp"); };
+    document.getElementById("addBtn").onclick = function() {
+      editId = null; document.getElementById("prodModalTitle").textContent = "إضافة منتج";
+      document.getElementById("pName").value = ""; document.getElementById("pUsd").value = ""; document.getElementById("pSyp").value = "";
+      setPriceModeUI("usd"); fillCats(activeCat !== "الكل" ? activeCat : "معلبات"); document.getElementById("prodModal").classList.add("open");
+    };
+    document.getElementById("cancelProdBtn").onclick = function() { document.getElementById("prodModal").classList.remove("open"); };
+    document.getElementById("addCatBtn").onclick = function() {
+      var name = prompt("اسم القائمة الجديدة:"); if (!name || !name.trim()) return; name = name.trim();
+      if (state.cats.indexOf(name) === -1) state.cats.push(name); fillCats(name); syncMetaCloud();
+    };
+    document.getElementById("saveProdBtn").onclick = function() {
+      var name = document.getElementById("pName").value.trim(), cat = document.getElementById("pCat").value || "عام", usd = 0, fixedSyp = 0;
+      if (!name) return alert("اكتب اسم المنتج");
+      if (formPriceType === "syp") { fixedSyp = parseFloat(document.getElementById("pSyp").value); if (isNaN(fixedSyp) || fixedSyp <= 0) return alert("اكتب السعر السوري الثابت"); }
+      else { usd = parseFloat(document.getElementById("pUsd").value); if (isNaN(usd) || usd < 0) return alert("اكتب السعر بالدولار"); }
+      var prod;
+      if (editId) { prod = state.products.find(function(x){ return x.id === editId; }); if (prod) { prod.name = name; prod.priceType = formPriceType; prod.usd = formPriceType === "usd" ? usd : 0; prod.fixedSyp = formPriceType === "syp" ? fixedSyp : 0; prod.cat = cat; prod.ts = Date.now(); } }
+      else { prod = { id: String(Date.now()), name: name, priceType: formPriceType, usd: formPriceType === "usd" ? usd : 0, fixedSyp: formPriceType === "syp" ? fixedSyp : 0, cat: cat, ts: Date.now() }; state.products.push(prod); }
+      document.getElementById("prodModal").classList.remove("open"); render(); if (prod) syncProductCloud(prod);
+    };
+
+    document.getElementById("rateBtn").onclick = function() { document.getElementById("rateInput").value = state.rate; document.getElementById("rateModal").classList.add("open"); };
+    document.getElementById("cancelRateBtn").onclick = function() { document.getElementById("rateModal").classList.remove("open"); };
+    document.getElementById("saveRateBtn").onclick = function() {
+      var r = parseFloat(document.getElementById("rateInput").value); if (isNaN(r) || r <= 0) return alert("سعر غير صحيح");
+      state.rate = r; document.getElementById("rateModal").classList.remove("open"); render(); syncMetaCloud();
+    };
+
+    document.getElementById("debtsNavBtn").onclick = function() { switchView(activeView === "debts" ? "products" : "debts"); };
+    document.getElementById("showOverdueBtn").onclick = function() { debtFilter = "overdue"; switchView("debts"); };
+    document.getElementById("debtFilterAll").onclick = function() { debtFilter = "all"; render(); };
+    document.getElementById("debtFilterOverdue").onclick = function() { debtFilter = "overdue"; render(); };
+    document.getElementById("debtFilterActive").onclick = function() { debtFilter = "active"; render(); };
+    document.getElementById("debtSearchInput").oninput = render;
+
+    document.getElementById("addDebtorBtn").onclick = function() { document.getElementById("dNewName").value = ""; document.getElementById("dNewPhone").value = ""; document.getElementById("newDebtorModal").classList.add("open"); };
+    document.getElementById("cancelNewDebtorBtn").onclick = function() { document.getElementById("newDebtorModal").classList.remove("open"); };
+    document.getElementById("saveNewDebtorBtn").onclick = function() {
+      var name = document.getElementById("dNewName").value.trim(), phone = document.getElementById("dNewPhone").value.trim();
+      if (!name) return alert("اكتب اسم الزبون");
+      var d = { id: "d_" + Date.now(), name: name, phone: phone, ts: Date.now(), entries: [] };
+      state.debtors.push(d); document.getElementById("newDebtorModal").classList.remove("open"); render(); syncDebtorCloud(d); openDebtor(d.id);
+    };
+    window.delDebtor = function(id) {
+      if (!confirm("حذف ملف الزبون بالكامل؟")) return;
+      state.debtors = state.debtors.filter(function(x){ return x.id !== id; }); render();
+      if (cloudReady && db) db.collection("markets/alhalabi/debts").doc(id).delete().catch(function(){});
+    };
+
+    function setDebtorTab(tab) {
+      document.getElementById("tabAddProdDebt").classList.toggle("active", tab === "prod");
+      document.getElementById("tabAddManualDebt").classList.toggle("active", tab === "manual");
+      document.getElementById("tabPayDebt").classList.toggle("active", tab === "pay");
+      document.getElementById("panelAddProdDebt").style.display = tab === "prod" ? "flex" : "none";
+      document.getElementById("panelAddManualDebt").style.display = tab === "manual" ? "flex" : "none";
+      document.getElementById("panelPayDebt").style.display = tab === "pay" ? "flex" : "none";
+    }
+    function renderDebtProdPickList() {
+      var q = norm(document.getElementById("debtProdSearch").value);
+      var list = state.products.filter(function(p) { return !q || norm(p.name).indexOf(q) !== -1; }).slice(0, 25);
+      document.getElementById("debtProdPickList").innerHTML = list.map(function(p) {
+        return '<div class="pick-row" onclick="selectProdForDebt(\'' + p.id + '\')"><span>' + esc(p.name) + '</span><strong>' + (isFixedSyp(p) ? Number(p.fixedSyp).toLocaleString("en-US") + " ل.س ثابت" : "$" + Number(p.usd).toFixed(2)) + '</strong></div>';
+      }).join("") || '<div style="padding:8px;color:#64748b;">لا توجد نتائج</div>';
+    }
+    window.selectProdForDebt = function(pid) {
+      var p = state.products.find(function(x){ return x.id === pid; }); if (!p) return;
+      selectedDebtProd = p;
+      var box = document.getElementById("selectedDebtProdBox"); box.style.display = "block";
+      box.innerHTML = "المحدد: <strong>" + esc(p.name) + "</strong> — " + (isFixedSyp(p) ? Number(p.fixedSyp).toLocaleString("en-US") + " ل.س ثابت" : "$" + Number(p.usd).toFixed(2));
+    };
+    function refreshDebtorDetailModal() {
+      var d = state.debtors.find(function(x){ return x.id === activeDebtorId; }); if (!d) return;
+      var st = calcDebtorStats(d);
+      document.getElementById("detName").textContent = d.name; document.getElementById("detPhone").textContent = d.phone || "";
+      document.getElementById("detBalances").innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="usd">حصة الدولار: $' + st.usdBal.toFixed(2) + ' <span style="font-size:0.75rem;color:#64748b;">(' + toSyp(Math.max(0, st.usdBal)) + ' ل.س)</span></div><div class="fixed-tag">حصة السوري الثابت: ' + st.sypBal.toLocaleString("en-US") + ' ل.س</div></div><div style="text-align:left;"><div style="font-size:0.75rem;color:#64748b;">المطلوب الآن</div><div class="syp" style="font-size:1.15rem;">' + st.totalSypNow.toLocaleString("en-US") + ' ل.س</div></div></div>';
+      var entries = (d.entries || []).slice().sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+      document.getElementById("detHistoryList").innerHTML = entries.map(function(e) {
+        var isPay = e.kind === "pay", amtText = e.currency === "usd" ? "$" + Number(e.amount).toFixed(2) : Number(e.amount).toLocaleString("en-US") + " ل.س";
+        return '<div class="debt-item ' + (isPay ? 'pay' : '') + '"><div><div><strong>' + (isPay ? '✓ دفعة: ' : '+ ') + esc(e.label || '') + '</strong></div>' + (e.note ? '<div style="font-size:0.78rem;color:#475569;">' + esc(e.note) + '</div>' : '') + '<div style="font-size:0.74rem;color:#64748b;">' + fmtDate(e.ts) + ' (' + daysAgoText(e.ts) + ')</div></div><div style="display:flex;align-items:center;gap:6px;"><strong style="color:' + (isPay ? '#15803d' : (e.currency === 'usd' ? '#b45309' : '#0369a1')) + ';">' + amtText + '</strong><button type="button" style="border:none;background:none;color:#dc2626;font-size:0.85rem;" onclick="delDebtEntry(\'' + e.id + '\')">✕</button></div></div>';
+      }).join("") || '<div style="color:#64748b;font-size:0.85rem;">لا توجد حركات مسجلة</div>';
+    }
+    window.openDebtor = function(id) {
+      activeDebtorId = id; selectedDebtProd = null;
+      document.getElementById("selectedDebtProdBox").style.display = "none";
+      document.getElementById("debtProdSearch").value = ""; document.getElementById("debtProdQty").value = "1"; document.getElementById("debtProdNote").value = "";
+      document.getElementById("manDebtAmount").value = ""; document.getElementById("manDebtNote").value = "";
+      document.getElementById("payAmountInput").value = ""; document.getElementById("payNoteInput").value = "";
+      setDebtorTab("prod"); renderDebtProdPickList(); refreshDebtorDetailModal(); document.getElementById("debtorDetailModal").classList.add("open");
+    };
+    window.delDebtEntry = function(eid) {
+      if (!confirm("حذف هذه الحركة؟")) return;
+      var d = state.debtors.find(function(x){ return x.id === activeDebtorId; }); if (!d) return;
+      d.entries = (d.entries || []).filter(function(e){ return e.id !== eid; }); d.ts = Date.now();
+      refreshDebtorDetailModal(); render(); syncDebtorCloud(d);
+    };
+
+    document.getElementById("closeDetBtn").onclick = function() { document.getElementById("debtorDetailModal").classList.remove("open"); };
+    document.getElementById("tabAddProdDebt").onclick = function() { setDebtorTab("prod"); };
+    document.getElementById("tabAddManualDebt").onclick = function() { setDebtorTab("manual"); };
+    document.getElementById("tabPayDebt").onclick = function() { setDebtorTab("pay"); };
+    document.getElementById("debtProdSearch").oninput = renderDebtProdPickList;
+
+    document.getElementById("confirmProdDebtBtn").onclick = function() {
+      if (!selectedDebtProd) return alert("اختر منتجاً أولاً");
+      var d = state.debtors.find(function(x){ return x.id === activeDebtorId; }); if (!d) return;
+      var qty = Math.max(1, parseInt(document.getElementById("debtProdQty").value, 10) || 1), note = document.getElementById("debtProdNote").value.trim();
+      var isSyp = isFixedSyp(selectedDebtProd), amount = Math.round((isSyp ? Number(selectedDebtProd.fixedSyp) : Number(selectedDebtProd.usd)) * qty * 100) / 100;
+      if (!Array.isArray(d.entries)) d.entries = [];
+      d.entries.push({ id: "e_" + Date.now(), kind: "debt", currency: isSyp ? "syp" : "usd", amount: amount, label: selectedDebtProd.name + (qty > 1 ? " × " + qty : ""), note: note, ts: Date.now() });
+      d.ts = Date.now(); document.getElementById("debtProdNote").value = ""; document.getElementById("debtProdQty").value = "1";
+      refreshDebtorDetailModal(); render(); syncDebtorCloud(d);
+    };
+    document.getElementById("manCurSyp").onclick = function() { manualCurrency = "syp"; this.classList.add("active"); document.getElementById("manCurUsd").classList.remove("active"); };
+    document.getElementById("manCurUsd").onclick = function() { manualCurrency = "usd"; this.classList.add("active"); document.getElementById("manCurSyp").classList.remove("active"); };
+    document.getElementById("confirmManualDebtBtn").onclick = function() {
+      var d = state.debtors.find(function(x){ return x.id === activeDebtorId; }); if (!d) return;
+      var amt = parseFloat(document.getElementById("manDebtAmount").value), note = document.getElementById("manDebtNote").value.trim();
+      if (isNaN(amt) || amt <= 0) return alert("اكتب مبلغاً صحيحاً");
+      if (!Array.isArray(d.entries)) d.entries = [];
+      d.entries.push({ id: "e_" + Date.now(), kind: "debt", currency: manualCurrency, amount: manualCurrency === "usd" ? Math.round(amt * 100) / 100 : Math.round(amt), label: "مبلغ يدوي", note: note, ts: Date.now() });
+      d.ts = Date.now(); document.getElementById("manDebtAmount").value = ""; document.getElementById("manDebtNote").value = "";
+      refreshDebtorDetailModal(); render(); syncDebtorCloud(d);
+    };
+    document.getElementById("payCurSyp").onclick = function() { payCurrency = "syp"; this.classList.add("active"); document.getElementById("payCurUsd").classList.remove("active"); };
+    document.getElementById("payCurUsd").onclick = function() { payCurrency = "usd"; this.classList.add("active"); document.getElementById("payCurSyp").classList.remove("active"); };
+    document.getElementById("confirmPayBtn").onclick = function() {
+      var d = state.debtors.find(function(x){ return x.id === activeDebtorId; }); if (!d) return;
+      var amt = parseFloat(document.getElementById("payAmountInput").value), note = document.getElementById("payNoteInput").value.trim();
+      if (isNaN(amt) || amt <= 0) return alert("اكتب مبلغ الدفعة");
+      if (!Array.isArray(d.entries)) d.entries = [];
+      d.entries.push({ id: "e_" + Date.now(), kind: "pay", currency: payCurrency, amount: payCurrency === "usd" ? Math.round(amt * 100) / 100 : Math.round(amt), label: "تسديد دفعة", note: note, ts: Date.now() });
+      d.ts = Date.now(); document.getElementById("payAmountInput").value = ""; document.getElementById("payNoteInput").value = "";
+      refreshDebtorDetailModal(); render(); syncDebtorCloud(d);
+    };
+    document.getElementById("settleAllBtn").onclick = function() {
+      var d = state.debtors.find(function(x){ return x.id === activeDebtorId; }); if (!d) return;
+      var st = calcDebtorStats(d); if (!st.hasDebt) return alert("الحساب مسدد أصلاً");
+      if (!confirm("تصفير كامل رصيد الزبون وتسجيل التسديد؟")) return;
+      if (!Array.isArray(d.entries)) d.entries = [];
+      var now = Date.now();
+      if (st.usdBal > 0) d.entries.push({ id: "e_" + now + "_u", kind: "pay", currency: "usd", amount: st.usdBal, label: "تصفير حصة الدولار", note: "", ts: now });
+      if (st.sypBal > 0) d.entries.push({ id: "e_" + now + "_s", kind: "pay", currency: "syp", amount: st.sypBal, label: "تصفير حصة السوري", note: "", ts: now });
+      d.ts = now; refreshDebtorDetailModal(); render(); syncDebtorCloud(d);
+    };
+
+    document.getElementById("delModeBtn").onclick = function() { delMode = !delMode; this.classList.toggle("active", delMode); render(); };
+    document.getElementById("searchInput").oninput = render;
+    document.getElementById("exportBtn").onclick = function() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = "alhalabi-backup.json"; a.click(); URL.revokeObjectURL(url);
+    };
+
+    function loadScript(src) {
+      return new Promise(function(res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    }
+    function initFirebase() {
+      if (!FIREBASE_CONFIG || location.protocol === "file:") return;
+      loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+        .then(function() { return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
+        .then(function() {
+          firebase.initializeApp(FIREBASE_CONFIG); db = firebase.firestore();
+          db.enablePersistence().catch(function(){}); cloudReady = true; setSyncPill();
+          db.doc("markets/alhalabi/meta/settings").onSnapshot(function(snap) {
+            if (snap.exists) { var d = snap.data(); if (d.rate) state.rate = d.rate; if (Array.isArray(d.cats) && d.cats.length) state.cats = d.cats; render(); }
+          });
+          db.collection("markets/alhalabi/products").onSnapshot(function(snap) {
+            var arr = []; snap.forEach(function(docSnap) { arr.push(docSnap.data()); });
+            if (arr.length || snap.metadata.fromCache === false) { state.products = arr; render(); }
+          });
+          db.collection("markets/alhalabi/debts").onSnapshot(function(snap) {
+            var arr = []; snap.forEach(function(docSnap) { arr.push(docSnap.data()); });
+            if (arr.length || snap.metadata.fromCache === false) {
+              state.debtors = arr;
+              if (activeDebtorId && document.getElementById("debtorDetailModal").classList.contains("open")) refreshDebtorDetailModal();
+              render();
+            }
+          });
+        })
+        .catch(function() { cloudReady = false; setSyncPill(); });
+    }
+
+    window.addEventListener("online", setSyncPill);
+    window.addEventListener("offline", setSyncPill);
+    render();
+    initFirebase();
+  </script>
+</body>
+</html>
