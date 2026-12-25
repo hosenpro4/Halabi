@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ماركت الحلبي</title>
+  <style>
+    body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #f4f6f8; color: #0f172a; padding-bottom: 40px; }
+    header { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid #cbd5e1; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-weight: 800; color: #0f766e; font-size: 1.1rem; }
+    .actions { display: flex; gap: 6px; align-items: center; }
+    button { cursor: pointer; font-family: inherit; }
+    .rate-btn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 7px 10px; border-radius: 8px; font-weight: 700; }
+    .add-btn { background: #0f766e; color: #fff; border: none; width: 38px; height: 38px; border-radius: 8px; font-size: 1.2rem; font-weight: 700; }
+    .del-btn { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; width: 38px; height: 38px; border-radius: 8px; font-size: 1.1rem; }
+    .del-btn.active { background: #dc2626; color: #fff; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 12px; }
+    .search { width: 100%; padding: 13px; font-size: 1rem; border: 2px solid #cbd5e1; border-radius: 10px; box-sizing: border-box; margin-bottom: 14px; background: #fff; }
+    h3 { margin: 14px 0 8px; font-size: 0.95rem; color: #475569; }
+    .recent { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .chip { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; min-width: 140px; flex-shrink: 0; }
+    .cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .cat { background: #fff; border: 1px solid #cbd5e1; border-radius: 20px; padding: 6px 12px; font-weight: 700; }
+    .cat.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; }
+    .syp { color: #0f766e; font-weight: 800; font-size: 1.05rem; }
+    .usd { color: #b45309; font-weight: 700; font-size: 0.85rem; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 12px; z-index: 50; }
+    .modal.open { display: flex; }
+    .box { background: #fff; width: 100%; max-width: 380px; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    input, select { padding: 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    #errBox { display: none; background: #fef2f2; color: #991b1b; border: 1px solid #ef4444; padding: 8px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; }
+    .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; font-size: 0.85rem; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-weight: 700; background: #fef3c7; color: #92400e; }
+    .pill.ok { background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">ماركت الحلبي</div>
+    <div class="actions">
+      <button type="button" class="rate-btn" id="rateBtn">1$ = <span id="rateVal">11500</span> ل.س</button>
+      <button type="button" class="add-btn" id="addBtn">+</button>
+      <button type="button" class="del-btn" id="delModeBtn">🗑️</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div id="errBox"></div>
+    <input type="text" class="search" id="searchInput" placeholder="ابحث عن منتج... مثال: شهية" />
+
+    <h3>آخر 5 أصناف تم تعديلها</h3>
+    <div class="recent" id="recentBox"></div>
+
+    <h3>القوائم</h3>
+    <div class="cats" id="catsBox"></div>
+    <div class="grid" id="gridBox"></div>
+
+    <div class="footer-bar">
+      <span class="pill" id="syncPill">جاري الاتصال...</span>
+      <button type="button" id="exportBtn" style="padding:6px 10px; border-radius:8px; border:1px solid #94a3b8; background:#fff; font-weight:700;">نسخة احتياطية JSON</button>
+    </div>
+  </div>
+
+  <div class="modal" id="prodModal">
+    <div class="box">
+      <strong id="prodModalTitle">إضافة منتج</strong>
+      <input type="text" id="pName" placeholder="اسم المنتج (مثال: شهية كبيرة)" />
+      <input type="number" step="0.01" id="pUsd" placeholder="السعر بالدولار" />
+      <div style="display:flex; gap:6px;">
+        <select id="pCat" style="flex:1;"></select>
+        <button type="button" id="addCatBtn">+ قائمة</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <button type="button" id="saveProdBtn" style="flex:1; background:#0f766e; color:#fff; border:none; padding:10px; border-radius:8px; font-weight:700;">حفظ</button>
+        <button type="button" id="cancelProdBtn" style="padding:10px; border-radius:8px;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="rateModal">
+    <div class="box">
+      <strong>تعديل سعر الصرف</strong>
+      <input type="number" id="rateInput" />
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="saveRateBtn" style="flex:1; background:#0f766e; color:#fff; border:none; padding:10px; border-radius:8px; font-weight:700;">حفظ</button>
+        <button type="button" id="cancelRateBtn" style="padding:10px; border-radius:8px;">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB8EAWgSa8ivlZEsxR0cYDv5VpL5pA0nL4",
+      authDomain: "market-halabi.firebaseapp.com",
+      projectId: "market-halabi",
+      storageBucket: "market-halabi.firebasestorage.app",
+      messagingSenderId: "1022534913272",
+      appId: "1:1022534913272:web:c2e83b35f4def2d3a3ff0d",
+      measurementId: "G-B339J1H6RM"
+    };
+
+    window.onerror = function(msg, url, line) {
+      var b = document.getElementById("errBox");
+      b.style.display = "block";
+      b.textContent = "خطأ: " + msg + " (السطر " + line + ")";
+    };
+
+    var memStore = null;
+    function readStore() {
+      try {
+        var raw = localStorage.getItem("halabi_v3");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return memStore;
+    }
+    function writeStore(data) {
+      memStore = data;
+      try { localStorage.setItem("halabi_v3", JSON.stringify(data)); } catch (e) {}
+    }
+
+    var state = readStore() || {
+      rate: 11500,
+      cats: ["الكل", "معلبات", "مشروبات"],
+      products: [
+        { id: "1", name: "شهية صغيرة", usd: 0.75, cat: "معلبات", ts: 1 },
+        { id: "2", name: "شهية وسط", usd: 1.1, cat: "معلبات", ts: 2 },
+        { id: "3", name: "شهية كبيرة", usd: 1.5, cat: "معلبات", ts: 3 }
+      ]
+    };
+
+    var activeCat = "الكل";
+    var delMode = false;
+    var editId = null;
+    var db = null;
+    var cloudReady = false;
+
+    function norm(s) {
+      return String(s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
+    }
+    function toSyp(usd) {
+      var v = Math.round((Number(usd || 0) * Number(state.rate || 0)) / 500) * 500;
+      return v.toLocaleString("en-US");
+    }
+    function setSyncPill() {
+      var p = document.getElementById("syncPill");
+      if (!cloudReady) {
+        p.textContent = "وضع محلي (بدون مزامنة)";
+        p.className = "pill";
+      } else if (navigator.onLine) {
+        p.textContent = "متصل ومزامن (العمال الـ 3)";
+        p.className = "pill ok";
+      } else {
+        p.textContent = "أوفلاين (بانتظار المزامنة)";
+        p.className = "pill";
+      }
+    }
+
+    function render() {
+      writeStore(state);
+      document.getElementById("rateVal").textContent = Number(state.rate).toLocaleString("en-US");
+
+      var recent = state.products.slice().sort(function(a,b){ return b.ts - a.ts; }).slice(0, 5);
+      document.getElementById("recentBox").innerHTML = recent.map(function(p){
+        return '<div class="chip" onclick="openEdit(\'' + p.id + '\')">' +
+          '<div style="font-weight:700;">' + p.name + '</div>' +
+          '<div class="syp">' + toSyp(p.usd) + ' ل.س</div>' +
+          '<div class="usd">$' + Number(p.usd).toFixed(2) + '</div></div>';
+      }).join("");
+
+      document.getElementById("catsBox").innerHTML = state.cats.map(function(c){
+        return '<button type="button" class="cat ' + (activeCat === c ? "active" : "") + '" onclick="setCat(\'' + c.replace(/'/g,"") + '\')">' + c + '</button>';
+      }).join("");
+
+      var q = norm(document.getElementById("searchInput").value);
+      var list = state.products.filter(function(p){
+        return (activeCat === "الكل" || p.cat === activeCat) && (!q || norm(p.name).indexOf(q) !== -1);
+      });
+
+      document.getElementById("gridBox").innerHTML = list.map(function(p){
+        return '<div class="card">' +
+          '<div style="font-weight:800;">' + p.name + '</div>' +
+          '<div style="font-size:0.75rem;color:#64748b;">' + p.cat + '</div>' +
+          '<div style="display:flex;justify-content:space-between;margin-top:6px;">' +
+            '<span class="syp">' + toSyp(p.usd) + ' ل.س</span>' +
+            '<span class="usd">$' + Number(p.usd).toFixed(2) + '</span>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;margin-top:8px;">' +
+            '<button type="button" style="flex:1;" onclick="openEdit(\'' + p.id + '\')">تعديل</button>' +
+            (delMode ? '<button type="button" style="color:#dc2626;" onclick="delProd(\'' + p.id + '\')">🗑️</button>' : '') +
+          '</div></div>';
+      }).join("") || "<div>لا توجد منتجات</div>";
+      setSyncPill();
+    }
+
+    function fillCats(selected) {
+      var sel = document.getElementById("pCat");
+      var list = state.cats.filter(function(c){ return c !== "الكل"; });
+      if (!list.length) list = ["عام"];
+      sel.innerHTML = list.map(function(c){ return '<option value="' + c + '">' + c + '</option>'; }).join("");
+      sel.value = list.indexOf(selected) !== -1 ? selected : list[0];
+    }
+
+    function syncProductCloud(p) {
+      if (!cloudReady || !db) return;
+      db.collection("markets/alhalabi/products").doc(p.id).set(p).catch(function(){});
+    }
+    function syncMetaCloud() {
+      if (!cloudReady || !db) return;
+      db.doc("markets/alhalabi/meta/settings").set({ rate: state.rate, cats: state.cats }, { merge: true }).catch(function(){});
+    }
+
+    window.setCat = function(c) { activeCat = c; render(); };
+    window.openEdit = function(id) {
+      var p = state.products.find(function(x){ return x.id === id; });
+      if (!p) return;
+      editId = id;
+      document.getElementById("prodModalTitle").textContent = "تعديل منتج";
+      document.getElementById("pName").value = p.name;
+      document.getElementById("pUsd").value = p.usd;
+      fillCats(p.cat);
+      document.getElementById("prodModal").classList.add("open");
+    };
+    window.delProd = function(id) {
+      if (!confirm("حذف المنتج؟")) return;
+      state.products = state.products.filter(function(x){ return x.id !== id; });
+      render();
+      if (cloudReady && db) db.collection("markets/alhalabi/products").doc(id).delete().catch(function(){});
+    };
+
+    document.getElementById("addBtn").onclick = function() {
+      editId = null;
+      document.getElementById("prodModalTitle").textContent = "إضافة منتج";
+      document.getElementById("pName").value = "";
+      document.getElementById("pUsd").value = "";
+      fillCats(activeCat !== "الكل" ? activeCat : "معلبات");
+      document.getElementById("prodModal").classList.add("open");
+    };
+    document.getElementById("cancelProdBtn").onclick = function() {
+      document.getElementById("prodModal").classList.remove("open");
+    };
+    document.getElementById("addCatBtn").onclick = function() {
+      var name = prompt("اسم القائمة الجديدة:");
+      if (!name || !name.trim()) return;
+      name = name.trim();
+      if (state.cats.indexOf(name) === -1) state.cats.push(name);
+      fillCats(name);
+      syncMetaCloud();
+    };
+    document.getElementById("saveProdBtn").onclick = function() {
+      var name = document.getElementById("pName").value.trim();
+      var usd = parseFloat(document.getElementById("pUsd").value);
+      var cat = document.getElementById("pCat").value || "عام";
+      if (!name || isNaN(usd)) return alert("اكتب الاسم والسعر");
+      var prod;
+      if (editId) {
+        prod = state.products.find(function(x){ return x.id === editId; });
+        if (prod) { prod.name = name; prod.usd = usd; prod.cat = cat; prod.ts = Date.now(); }
+      } else {
+        prod = { id: String(Date.now()), name: name, usd: usd, cat: cat, ts: Date.now() };
+        state.products.push(prod);
+      }
+      document.getElementById("prodModal").classList.remove("open");
+      render();
+      if (prod) syncProductCloud(prod);
+    };
+
+    document.getElementById("rateBtn").onclick = function() {
+      document.getElementById("rateInput").value = state.rate;
+      document.getElementById("rateModal").classList.add("open");
+    };
+    document.getElementById("cancelRateBtn").onclick = function() {
+      document.getElementById("rateModal").classList.remove("open");
+    };
+    document.getElementById("saveRateBtn").onclick = function() {
+      var r = parseFloat(document.getElementById("rateInput").value);
+      if (isNaN(r) || r <= 0) return alert("سعر غير صحيح");
+      state.rate = r;
+      document.getElementById("rateModal").classList.remove("open");
+      render();
+      syncMetaCloud();
+    };
+
+    document.getElementById("delModeBtn").onclick = function() {
+      delMode = !delMode;
+      this.classList.toggle("active", delMode);
+      render();
+    };
+    document.getElementById("searchInput").oninput = render;
+
+    document.getElementById("exportBtn").onclick = function() {
+      var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "alhalabi-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    function loadScript(src) {
+      return new Promise(function(res, rej) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.onload = res;
+        s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    }
+
+    function initFirebase() {
+      if (!FIREBASE_CONFIG || location.protocol === "file:") return;
+      loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+        .then(function() { return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"); })
+        .then(function() {
+          firebase.initializeApp(FIREBASE_CONFIG);
+          db = firebase.firestore();
+          db.enablePersistence().catch(function(){});
+          cloudReady = true;
+          setSyncPill();
+
+          db.doc("markets/alhalabi/meta/settings").onSnapshot(function(snap) {
+            if (snap.exists) {
+              var d = snap.data();
+              if (d.rate) state.rate = d.rate;
+              if (Array.isArray(d.cats) && d.cats.length) state.cats = d.cats;
+              render();
+            }
+          });
+
+          db.collection("markets/alhalabi/products").onSnapshot(function(snap) {
+            var arr = [];
+            snap.forEach(function(docSnap) { arr.push(docSnap.data()); });
+            if (arr.length || snap.metadata.fromCache === false) {
+              state.products = arr;
+              render();
+            }
+          });
+        })
+        .catch(function() { cloudReady = false; setSyncPill(); });
+    }
+
+    window.addEventListener("online", setSyncPill);
+    window.addEventListener("offline", setSyncPill);
+
+    render();
+    initFirebase();
+  </script>
+</body>
+</html>
