@@ -26,10 +26,14 @@
     .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; }
     .syp { color: #0f766e; font-weight: 800; font-size: 1.05rem; }
     .usd { color: #b45309; font-weight: 700; font-size: 0.85rem; }
+    .fixed-tag { color: #0369a1; font-weight: 700; font-size: 0.8rem; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; padding: 12px; z-index: 50; }
     .modal.open { display: flex; }
     .box { background: #fff; width: 100%; max-width: 380px; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     input, select { padding: 10px; border: 1px solid #94a3b8; border-radius: 8px; font-size: 1rem; font-family: inherit; }
+    .price-mode { display: flex; gap: 6px; }
+    .mode-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #94a3b8; background: #f8fafc; font-weight: 700; font-size: 0.88rem; }
+    .mode-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
     #errBox { display: none; background: #fef2f2; color: #991b1b; border: 1px solid #ef4444; padding: 8px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; }
     .footer-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; font-size: 0.85rem; }
     .pill { padding: 4px 10px; border-radius: 999px; font-weight: 700; background: #fef3c7; color: #92400e; }
@@ -67,7 +71,12 @@
     <div class="box">
       <strong id="prodModalTitle">إضافة منتج</strong>
       <input type="text" id="pName" placeholder="اسم المنتج (مثال: شهية كبيرة)" />
+      <div class="price-mode">
+        <button type="button" class="mode-btn active" id="modeUsdBtn">دولار (يتحول تلقائياً)</button>
+        <button type="button" class="mode-btn" id="modeSypBtn">سوري ثابت</button>
+      </div>
       <input type="number" step="0.01" id="pUsd" placeholder="السعر بالدولار" />
+      <input type="number" step="1" id="pSyp" placeholder="السعر السوري الثابت (مثال: 25000)" style="display:none;" />
       <div style="display:flex; gap:6px;">
         <select id="pCat" style="flex:1;"></select>
         <button type="button" id="addCatBtn">+ قائمة</button>
@@ -124,24 +133,44 @@
       rate: 11500,
       cats: ["الكل", "معلبات", "مشروبات"],
       products: [
-        { id: "1", name: "شهية صغيرة", usd: 0.75, cat: "معلبات", ts: 1 },
-        { id: "2", name: "شهية وسط", usd: 1.1, cat: "معلبات", ts: 2 },
-        { id: "3", name: "شهية كبيرة", usd: 1.5, cat: "معلبات", ts: 3 }
+        { id: "1", name: "شهية صغيرة", priceType: "usd", usd: 0.75, fixedSyp: 0, cat: "معلبات", ts: 1 },
+        { id: "2", name: "شهية وسط", priceType: "usd", usd: 1.1, fixedSyp: 0, cat: "معلبات", ts: 2 },
+        { id: "3", name: "شهية كبيرة", priceType: "usd", usd: 1.5, fixedSyp: 0, cat: "معلبات", ts: 3 }
       ]
     };
 
     var activeCat = "الكل";
     var delMode = false;
     var editId = null;
+    var formPriceType = "usd";
     var db = null;
     var cloudReady = false;
 
     function norm(s) {
       return String(s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
     }
+    function isFixedSyp(p) {
+      return p && p.priceType === "syp" && Number(p.fixedSyp || 0) > 0;
+    }
     function toSyp(usd) {
       var v = Math.round((Number(usd || 0) * Number(state.rate || 0)) / 500) * 500;
       return v.toLocaleString("en-US");
+    }
+    function getProductSypText(p) {
+      if (isFixedSyp(p)) return Number(p.fixedSyp).toLocaleString("en-US");
+      return toSyp(p.usd);
+    }
+    function getProductSubText(p) {
+      if (isFixedSyp(p)) return '<span class="fixed-tag">سوري ثابت</span>';
+      return '<span class="usd">$' + Number(p.usd || 0).toFixed(2) + '</span>';
+    }
+    function setPriceModeUI(mode) {
+      formPriceType = mode === "syp" ? "syp" : "usd";
+      var isSyp = formPriceType === "syp";
+      document.getElementById("modeUsdBtn").classList.toggle("active", !isSyp);
+      document.getElementById("modeSypBtn").classList.toggle("active", isSyp);
+      document.getElementById("pUsd").style.display = isSyp ? "none" : "block";
+      document.getElementById("pSyp").style.display = isSyp ? "block" : "none";
     }
     function setSyncPill() {
       var p = document.getElementById("syncPill");
@@ -165,8 +194,8 @@
       document.getElementById("recentBox").innerHTML = recent.map(function(p){
         return '<div class="chip" onclick="openEdit(\'' + p.id + '\')">' +
           '<div style="font-weight:700;">' + p.name + '</div>' +
-          '<div class="syp">' + toSyp(p.usd) + ' ل.س</div>' +
-          '<div class="usd">$' + Number(p.usd).toFixed(2) + '</div></div>';
+          '<div class="syp">' + getProductSypText(p) + ' ل.س</div>' +
+          '<div>' + getProductSubText(p) + '</div></div>';
       }).join("");
 
       document.getElementById("catsBox").innerHTML = state.cats.map(function(c){
@@ -182,9 +211,9 @@
         return '<div class="card">' +
           '<div style="font-weight:800;">' + p.name + '</div>' +
           '<div style="font-size:0.75rem;color:#64748b;">' + p.cat + '</div>' +
-          '<div style="display:flex;justify-content:space-between;margin-top:6px;">' +
-            '<span class="syp">' + toSyp(p.usd) + ' ل.س</span>' +
-            '<span class="usd">$' + Number(p.usd).toFixed(2) + '</span>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+            '<span class="syp">' + getProductSypText(p) + ' ل.س</span>' +
+            getProductSubText(p) +
           '</div>' +
           '<div style="display:flex;gap:6px;margin-top:8px;">' +
             '<button type="button" style="flex:1;" onclick="openEdit(\'' + p.id + '\')">تعديل</button>' +
@@ -218,7 +247,15 @@
       editId = id;
       document.getElementById("prodModalTitle").textContent = "تعديل منتج";
       document.getElementById("pName").value = p.name;
-      document.getElementById("pUsd").value = p.usd;
+      if (isFixedSyp(p)) {
+        setPriceModeUI("syp");
+        document.getElementById("pSyp").value = p.fixedSyp;
+        document.getElementById("pUsd").value = "";
+      } else {
+        setPriceModeUI("usd");
+        document.getElementById("pUsd").value = p.usd || "";
+        document.getElementById("pSyp").value = "";
+      }
       fillCats(p.cat);
       document.getElementById("prodModal").classList.add("open");
     };
@@ -229,11 +266,16 @@
       if (cloudReady && db) db.collection("markets/alhalabi/products").doc(id).delete().catch(function(){});
     };
 
+    document.getElementById("modeUsdBtn").onclick = function() { setPriceModeUI("usd"); };
+    document.getElementById("modeSypBtn").onclick = function() { setPriceModeUI("syp"); };
+
     document.getElementById("addBtn").onclick = function() {
       editId = null;
       document.getElementById("prodModalTitle").textContent = "إضافة منتج";
       document.getElementById("pName").value = "";
       document.getElementById("pUsd").value = "";
+      document.getElementById("pSyp").value = "";
+      setPriceModeUI("usd");
       fillCats(activeCat !== "الكل" ? activeCat : "معلبات");
       document.getElementById("prodModal").classList.add("open");
     };
@@ -250,15 +292,41 @@
     };
     document.getElementById("saveProdBtn").onclick = function() {
       var name = document.getElementById("pName").value.trim();
-      var usd = parseFloat(document.getElementById("pUsd").value);
       var cat = document.getElementById("pCat").value || "عام";
-      if (!name || isNaN(usd)) return alert("اكتب الاسم والسعر");
+      var usd = 0;
+      var fixedSyp = 0;
+
+      if (!name) return alert("اكتب اسم المنتج");
+
+      if (formPriceType === "syp") {
+        fixedSyp = parseFloat(document.getElementById("pSyp").value);
+        if (isNaN(fixedSyp) || fixedSyp <= 0) return alert("اكتب السعر السوري الثابت");
+      } else {
+        usd = parseFloat(document.getElementById("pUsd").value);
+        if (isNaN(usd) || usd < 0) return alert("اكتب السعر بالدولار");
+      }
+
       var prod;
       if (editId) {
         prod = state.products.find(function(x){ return x.id === editId; });
-        if (prod) { prod.name = name; prod.usd = usd; prod.cat = cat; prod.ts = Date.now(); }
+        if (prod) {
+          prod.name = name;
+          prod.priceType = formPriceType;
+          prod.usd = formPriceType === "usd" ? usd : 0;
+          prod.fixedSyp = formPriceType === "syp" ? fixedSyp : 0;
+          prod.cat = cat;
+          prod.ts = Date.now();
+        }
       } else {
-        prod = { id: String(Date.now()), name: name, usd: usd, cat: cat, ts: Date.now() };
+        prod = {
+          id: String(Date.now()),
+          name: name,
+          priceType: formPriceType,
+          usd: formPriceType === "usd" ? usd : 0,
+          fixedSyp: formPriceType === "syp" ? fixedSyp : 0,
+          cat: cat,
+          ts: Date.now()
+        };
         state.products.push(prod);
       }
       document.getElementById("prodModal").classList.remove("open");
